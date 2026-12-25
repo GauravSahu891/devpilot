@@ -26,7 +26,7 @@ public class GithubApiClient {
 
     private final RestClient.Builder restClientBuilder;
 
-    public List<Map<String, Object>> listUserRepos(String accessToken) {
+    public List<Map<String, Object>> listUserRepos(String accessToken ) {
         List<Map<String, Object>> all = new ArrayList<>();
         int page = 1;
         while (page <= 10) {
