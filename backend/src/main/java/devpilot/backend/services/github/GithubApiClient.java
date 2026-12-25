@@ -84,7 +84,7 @@ public class GithubApiClient {
     }
 
     private RestClient client(String accessToken){
-        return restClientBuilder
+        return restClientBuilder.clone()
                 .baseUrl(API_BASE)
                 .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .defaultHeader(HttpHeaders.ACCEPT, "application/vnd.github+json")
