@@ -72,11 +72,14 @@ public class SecurityConfig {
         return handler;
     }
 
-    @Bean
-    AuthenticationFailureHandler oauth2FailureHandler(
-            @Value("${app.frontend-url}") String frontendUrl) {
-        SimpleUrlAuthenticationFailureHandler handler = new SimpleUrlAuthenticationFailureHandler();
-        handler.setDefaultFailureUrl(frontendUrl + "/login?error=oauth_failed");
-        return handler;
-    }
+   @Bean
+AuthenticationFailureHandler oauth2FailureHandler(
+        @Value("${app.frontend-url}") String frontendUrl) {
+    SimpleUrlAuthenticationFailureHandler handler = new SimpleUrlAuthenticationFailureHandler(
+            frontendUrl + "/login?error=oauth_failed");
+    return (request, response, exception) -> {
+        org.slf4j.LoggerFactory.getLogger(SecurityConfig.class)
+                .error("GitHub OAuth login failed", exception);
+        handler.onAuthenticationFailure(request, response, exception);
+    };
 }
