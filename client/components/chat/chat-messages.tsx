@@ -46,6 +46,10 @@ export function ChatMessages({
     );
   }
 
+  // The last message is from the user and no answer text has arrived yet
+  const waiting =
+    !streamText && messages[messages.length - 1]?.role === "USER";
+
   return (
     <ScrollArea className="flex-1">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
@@ -107,7 +111,7 @@ export function ChatMessages({
             );
           })}
 
-          {streamText && (
+          {(streamText || waiting) && (
             <Message align="start">
               <MessageAvatar>
                 <Avatar className="size-8">
@@ -119,8 +123,16 @@ export function ChatMessages({
               <MessageContent>
                 <Bubble variant="muted" align="start" className="max-w-full">
                   <BubbleContent className="w-full max-w-full px-4 py-3">
-                    <ChatMarkdown content={streamText} isStreaming />
-                    <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-foreground/50 align-middle" />
+                    {streamText ? (
+                      <>
+                        <ChatMarkdown content={streamText} isStreaming />
+                        <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-foreground/50 align-middle" />
+                      </>
+                    ) : (
+                      <span className="animate-pulse text-muted-foreground">
+                        Thinking...
+                      </span>
+                    )}
                   </BubbleContent>
                 </Bubble>
               </MessageContent>
