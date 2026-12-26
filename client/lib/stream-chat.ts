@@ -63,7 +63,7 @@ export async function streamChatMessage(
         if (line.startsWith("event:")) {
           event = line.slice(6).trim();
         } else if (line.startsWith("data:")) {
-          dataLines.push(line.slice(5).trimStart());
+          dataLines.push(line.slice(5));
         }
       }
 
@@ -72,7 +72,7 @@ export async function streamChatMessage(
 
       try {
         if (event === "token") {
-          handlers.onToken?.(JSON.parse(data) as string);
+          handlers.onToken?.(data);
         } else if (event === "user_message") {
           handlers.onUserMessage?.(JSON.parse(data) as ChatMessage);
         } else if (event === "assistant_message") {
