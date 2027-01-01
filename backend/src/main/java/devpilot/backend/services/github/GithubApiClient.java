@@ -1,3 +1,4 @@
+
 package devpilot.backend.services.github;
 
 import java.nio.charset.StandardCharsets;
@@ -19,18 +20,21 @@ public class GithubApiClient {
 
     private static final String API_BASE = "https://api.github.com";
 
-    private static final ParameterizedTypeReference<List<Map<String, Object>>> LIST_MAP = new ParameterizedTypeReference<>() {
-    };
-    private static final ParameterizedTypeReference<Map<String, Object>> MAP = new ParameterizedTypeReference<>() {
-    };
+    private static final ParameterizedTypeReference<List<Map<String, Object>>> LIST_MAP =
+            new ParameterizedTypeReference<>() {};
+
+    private static final ParameterizedTypeReference<Map<String, Object>> MAP =
+            new ParameterizedTypeReference<>() {};
 
     private final RestClient.Builder restClientBuilder;
 
-    public List<Map<String, Object>> listUserRepos(String accessToken ) {
+    public List<Map<String, Object>> listUserRepos(String accessToken) {
         List<Map<String, Object>> all = new ArrayList<>();
         int page = 1;
+
         while (page <= 10) {
             final int currentPage = page;
+
             List<Map<String, Object>> pageRepos = client(accessToken)
                     .get()
                     .uri(uriBuilder -> uriBuilder
@@ -42,48 +46,105 @@ public class GithubApiClient {
                             .build())
                     .retrieve()
                     .body(LIST_MAP);
+
             if (pageRepos == null || pageRepos.isEmpty()) {
                 break;
             }
+
             all.addAll(pageRepos);
+
             if (pageRepos.size() < 100) {
                 break;
             }
+
             page++;
         }
+
         return all;
     }
 
-    public Map<String, Object> getRepoTree(String accessToken, String owner, String repo, String branch) {
+    public Map<String, Object> getRepoTree(
+            String accessToken,
+            String owner,
+            String repo,
+            String branch
+    ) {
         return client(accessToken)
                 .get()
-                .uri("/repos/{owner}/{repo}/git/trees/{branch}?recursive=1", owner, repo, branch)
+                .uri("/repos/{owner}/{repo}/git/trees/{branch}?recursive=1",
+                        owner, repo, branch)
                 .retrieve()
                 .body(MAP);
     }
 
-    public String getFileContent(String accessToken, String owner, String repo, String path) {
+    public String getFileContent(
+            String accessToken,
+            String owner,
+            String repo,
+            String path
+    ) {
         Map<String, Object> body = client(accessToken)
                 .get()
-                .uri("/repos/{owner}/{repo}/contents/{path}", owner, repo, path)
+                .uri("/repos/{owner}/{repo}/contents/{path}",
+                        owner, repo, path)
                 .retrieve()
                 .body(MAP);
+
         if (body == null) {
             return null;
         }
+
         Object encoding = body.get("encoding");
         Object content = body.get("content");
+
         if (content == null) {
             return null;
         }
+
         if ("base64".equals(String.valueOf(encoding))) {
             String raw = String.valueOf(content).replaceAll("\\s", "");
-            return new String(Base64.getDecoder().decode(raw), StandardCharsets.UTF_8);
+            return new String(
+                    Base64.getDecoder().decode(raw),
+                    StandardCharsets.UTF_8
+            );
         }
+
         return String.valueOf(content);
     }
 
-    private RestClient client(String accessToken){
+    // Fetch file content directly using its Git blob SHA.
+    public String getFileContentBySha(
+            String accessToken,
+            String owner,
+            String repo,
+            String sha
+    ) {
+        Map<String, Object> body = client(accessToken)
+                .get()
+                .uri("/repos/{owner}/{repo}/git/blobs/{sha}",
+                        owner, repo, sha)
+                .retrieve()
+                .body(MAP);
+
+        if (body == null || body.get("content") == null) {
+            return null;
+        }
+
+        String encoding = String.valueOf(body.get("encoding"));
+        String content = String.valueOf(body.get("content"));
+
+        if ("base64".equals(encoding)) {
+            String raw = content.replaceAll("\\s", "");
+            return new String(
+                    Base64.getDecoder().decode(raw),
+                    StandardCharsets.UTF_8
+            );
+        }
+
+        return content;
+    }
+
+    private RestClient client(String accessToken) {
         return restClientBuilder.clone()
                 .baseUrl(API_BASE)
                 .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
