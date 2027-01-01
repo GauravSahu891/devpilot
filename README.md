@@ -1,162 +1,122 @@
 # DevPilot
 
-DevPilot is an AI-powered coding companion that connects to your GitHub repositories and lets you chat with your own codebase. Sign in with GitHub, sync a repo, and ask questions — DevPilot retrieves the most relevant code and streams back context-aware answers to help you understand, debug, and build your project faster.
+### AI-Powered Repository Intelligence and Conversational Code Assistant
 
-## Features
+DevPilot is an AI-powered developer tool that connects to GitHub repositories and helps developers understand their codebases through context-aware conversations and AI-powered code analysis.
 
-- **GitHub OAuth 2.0 login** — secure sign-in and repo access via your GitHub account
-- **Repository sync** — pull in a repo's source files for indexing
-- **Retrieval-Augmented Generation (RAG) pipeline** — code is chunked, embedded, and stored in a vector database for fast semantic search
-- **Context-aware chat** — ask questions about your codebase and get answers grounded in the actual source, with inline code citations
-- **Real-time streaming responses** — answers stream back live via Server-Sent Events (SSE), rendered as streaming markdown
-- **Chat sessions** — organize conversations per repository
+## Key Features
 
-## How It Works
+### 1. GitHub Integration
+- GitHub OAuth authentication.
+- Connect authorized GitHub repositories.
+- Retrieve repository source files.
 
-```
-GitHub Repository
-      ↓
-Repository Sync
-      ↓
-Code Files
-      ↓
-Chunking / Indexing
-      ↓
-Embedding API
-      ↓
-Vector Database (pgvector)
-      ↓
-User asks a question
-      ↓
-Similarity Search
-      ↓
-Relevant Code Context
-      ↓
-LLM / GenAI API
-      ↓
-Streaming Response (SSE)
-```
+### 2. Repository Indexing
+- Synchronize repository source code.
+- Process eligible source files.
+- Generate code chunks and embeddings.
+- Store embeddings using PostgreSQL and pgvector.
 
-1. A user connects their GitHub account and selects a repository to sync.
-2. DevPilot pulls the repo's files and splits them into manageable chunks.
-3. Each chunk is converted into a vector embedding and stored in **pgvector** (PostgreSQL).
-4. When the user asks a question, DevPilot embeds the query and runs a similarity search against the indexed code.
-5. The most relevant chunks are retrieved and passed to an LLM as context.
-6. The LLM's response is streamed back to the frontend in real time over SSE and rendered as markdown, with citations pointing back to the source files.
+### 3. AI-Powered Codebase Chat
+- Ask questions about indexed repositories.
+- Generate context-aware answers using RAG.
+- Provide source-code citations.
+- Stream responses using Server-Sent Events (SSE).
+- Maintain multiple chat sessions.
 
-## Tech Stack
+### 4. AI Bug Detection
+Backend implementation added; runtime verification pending.
+
+- Detect potential bugs in repository source code.
+- Classify severity: Critical, High, Medium and Low.
+- Identify file paths and suggested line numbers.
+- Explain bugs and their potential impact.
+- Suggest possible fixes.
+- Provide AI confidence estimates.
+
+### 5. AI Code Optimization
+Backend implementation added; runtime verification pending.
+
+- Identify potentially inefficient code.
+- Suggest alternative implementations.
+- Compare estimated time and space complexity.
+- Explain performance trade-offs.
+
+Complexity values are estimates, not benchmark measurements.
+
+### 6. AI Fix Preview
+Backend implementation added; runtime verification pending.
+
+- Generate proposed code replacements.
+- Return unified diff previews.
+- Explain potential risks.
+- Suggest tests to run.
+
+The current implementation only generates previews. It does not apply changes automatically.
+
+## Technology Stack
 
 **Frontend**
 - Next.js
-- Streaming markdown rendering
-- Server-Sent Events (SSE) client for live responses
+- React
+- TypeScript
+- Tailwind CSS
+- TanStack Query
 
 **Backend**
+- Java
 - Spring Boot
+- Spring Security
 - Spring Data JPA
-- GitHub OAuth 2.0
+- Spring AI
 - REST APIs
-- SSE for streaming chat responses
+- Server-Sent Events
 
-**AI / Data**
-- Retrieval-Augmented Generation (RAG) pipeline
-- Code chunking & indexing
-- Vector embeddings
-- **pgvector** (PostgreSQL) for vector storage and similarity search
-- LLM API for generating chat responses
+**AI and Database**
+- Groq API
+- Cloudflare AI Embeddings
+- PostgreSQL
+- pgvector
+- Retrieval-Augmented Generation (RAG)
 
-## Getting Started
+**Integration**
+- GitHub OAuth
+- GitHub REST API
 
-### Prerequisites
+## System Architecture
 
-- Java 17+ and Maven
-- Node.js 18+
-- PostgreSQL with the [`pgvector`](https://github.com/pgvector/pgvector) extension enabled
-- A GitHub OAuth App (Client ID & Secret)
-- An API key for your chosen LLM / embedding provider
+The repository chat workflow:
 
-### 1. Clone the repository
+1. User authenticates through GitHub.
+2. User selects an authorized repository.
+3. DevPilot retrieves eligible source files.
+4. Source code is chunked and embedded.
+5. Embeddings are stored in PostgreSQL with pgvector.
+6. User asks a repository-related question.
+7. Relevant code context is retrieved.
+8. AI generates a context-aware response.
+9. Response is streamed to the frontend with citations.
 
-```bash
-git clone https://github.com/GauravSahu891/devpilot.git
-cd devpilot
-```
+## Repository Analysis Scope
 
-### 2. Configure environment variables
+The current code analysis implementation has bounded source retrieval:
 
-Create a `.env` file (frontend) and `application.properties` / `application.yml` (backend) with values such as:
+- Maximum 30 eligible source files.
+- Maximum 12,000 characters per file.
+- Maximum 100,000 characters across the analysis context.
 
-```
-# GitHub OAuth
-GITHUB_CLIENT_ID=your_github_client_id
-GITHUB_CLIENT_SECRET=your_github_client_secret
-GITHUB_REDIRECT_URI=http://localhost:8080/login/oauth2/code/github
-
-# Database (PostgreSQL + pgvector)
-DB_URL=jdbc:postgresql://localhost:5432/devpilot
-DB_USERNAME=your_db_username
-DB_PASSWORD=your_db_password
-
-# LLM / Embedding provider
-LLM_API_KEY=your_llm_api_key
-EMBEDDING_API_KEY=your_embedding_api_key
-```
-
-> Replace the placeholder values above with your actual credentials. Never commit real secrets to version control.
-
-### 3. Set up the database
-
-```sql
-CREATE EXTENSION IF NOT EXISTS vector;
-```
-
-Run any migration scripts / JPA schema generation to create the required tables.
-
-### 4. Run the backend
-
-```bash
-cd backend
-mvn spring-boot:run
-```
-
-### 5. Run the frontend
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-The app should now be running at `http://localhost:3000` (frontend) with the API served from `http://localhost:8080` (backend).
-
-## Usage
-
-1. Open the app and sign in with GitHub.
-2. Select a repository to sync — DevPilot will index its source files.
-3. Once indexing is complete, open the chat and ask questions about the repo (e.g. *"Where is user authentication handled?"* or *"Explain how the payment flow works."*).
-4. Responses stream in live, with citations linking back to the relevant files.
+Large repositories may not be completely covered. AI-generated findings and line numbers should be reviewed against the actual source.
 
 ## Project Structure
 
-```
+```text
 devpilot/
-├── backend/          # Spring Boot API, GitHub OAuth, RAG pipeline, SSE chat
-├── frontend/          # Next.js app, chat UI, auth flow
-└── README.md
-```
-
-## Roadmap
-
-- [ ] Support for multiple LLM providers
-- [ ] Multi-repo cross-referencing in a single chat session
-- [ ] Deployment guide (Docker / CI-CD)
-- [ ] Team/workspace support
-
-## License
-
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
-
-## Author
-
-**Gaurav Sahu**
-[GitHub](https://github.com/GauravSahu891) · [LinkedIn](https://www.linkedin.com/in/gaurav-sahu-75073b316/)
+├── backend/
+│   └── src/main/java/devpilot/backend/
+├── client/
+│   ├── app/
+│   ├── components/
+│   ├── hooks/
+│   └── lib/
+├── README.md
+└── DevPilot Conversational Codebase Architecture.png
